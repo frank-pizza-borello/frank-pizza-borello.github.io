@@ -461,7 +461,7 @@ p{margin:0;text-wrap:pretty}
 .piede-in{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:var(--s4)}
 .piede h2{font-family:var(--f-txt);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#a9a294;margin-bottom:var(--s2)}
 .piede p{margin-bottom:var(--s2);font-size:.95rem}
-.piede a{display:inline-flex;min-height:32px;align-items:center}
+.piede a{display:inline-flex;min-height:44px;align-items:center}
 .marchio.marchio-piede{display:inline-flex;margin-bottom:var(--s2);color:#fff}
 .piede-orari{list-style:none;margin:0;padding:0;font-size:.92rem;font-variant-numeric:tabular-nums}
 .piede-orari span{display:inline-block;width:3.2em;color:#a9a294}
@@ -496,7 +496,7 @@ p{margin:0;text-wrap:pretty}
   .bm{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:10px;text-decoration:none;color:#fff;font-weight:600;font-size:.95rem}
   .bm-tel{background:var(--sole);color:var(--ink)}
   .bm-conto,.bm-map{background:rgba(255,255,255,.1)}
-  body{padding-bottom:84px}
+  .piede{padding-bottom:calc(var(--s4) + 84px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- pannelli (dialog) ---------- */
