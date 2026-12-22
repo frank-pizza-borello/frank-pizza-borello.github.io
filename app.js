@@ -10,7 +10,6 @@
   var ridotto = matchMedia('(prefers-reduced-motion: reduce)');
   var moto = function () { return !ridotto.matches && !html.classList.contains('fk-calma'); };
   var stretto = matchMedia('(max-width: 700px)');
-  var euro = function (v) { return v.toFixed(2).replace('.', ',') + ' €'; };
   var limita = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   /* ---------------- aperto o chiuso, sull'ora di Roma ---------------- */
@@ -658,15 +657,12 @@
 
   /* ---------------- il biglietto (stessa memoria del sito di prima: fp-conto) ---------------- */
   parte(function () {
-    var righe = $('#tk-righe'), vuoto = $('#tk-vuoto'), tot = $('#tk-tot'), stato = [], EX = {};
+    var righe = $('#tk-righe'), vuoto = $('#tk-vuoto'), stato = [], EX = {};
     try { stato = JSON.parse(localStorage.getItem('fp-conto') || '[]'); } catch (e) { stato = []; }
     if (!Array.isArray(stato)) stato = [];
     stato = stato.filter(function (r) { return r && D.voci && D.voci[r.id] && r.q > 0; });
     (D.extra || []).forEach(function (x) { EX[x[0]] = x; });
     function salva() { try { localStorage.setItem('fp-conto', JSON.stringify(stato)); } catch (e) {} }
-    function modo() { var m = $('input[name="modo"]:checked'); return m ? m.value : 'ritiro'; }
-    function prezzo(r) { return (D.voci[r.id][1] + (EX[r.x] ? EX[r.x][2] : 0)) * r.q; }
-    function totale() { var s = stato.reduce(function (a, r) { return a + prezzo(r); }, 0); if (s > 0 && modo() === 'consegna') s += D.consegna; return s; }
     function pezzi() { return stato.reduce(function (a, r) { return a + r.q; }, 0); }
     function disegna(nuova) {
       var n = pezzi();
@@ -677,7 +673,7 @@
       stato.forEach(function (r, i) {
         var v = D.voci[r.id], li = doc.createElement('li'); if (nuova === i) li.className = 'is-nuova';
         li.innerHTML = '<div class="fk-q"><button type="button" data-m="-1">−</button><span>' + r.q + '</span><button type="button" data-m="1">+</button></div><span class="fk-r-nome"></span><select>' +
-          (D.extra || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === r.x ? ' selected' : '') + '>' + x[1] + (x[2] ? ' +' + x[2].toFixed(2).replace('.', ',') : '') + '</option>'; }).join('') + '</select><span class="fk-r-pr">' + euro(prezzo(r)) + '</span>';
+          (D.extra || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === r.x ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
         $('.fk-r-nome', li).textContent = v[0];
         $('[data-m="-1"]', li).setAttribute('aria-label', 'Togli una ' + v[0]); $('[data-m="1"]', li).setAttribute('aria-label', 'Aggiungi una ' + v[0]);
         $('select', li).setAttribute('aria-label', 'Aggiunta per ' + v[0]);
@@ -694,8 +690,6 @@
         righe.appendChild(li);
       });
       $('#svuota').hidden = !stato.length;
-      tot.textContent = euro(totale());
-      var a = $('[data-arrivo]'); if (a) a.textContent = modo() === 'consegna' ? 'Casa tua' : 'Ritiro al banco';
     }
     function aggiungi(id, b) {
       if (!D.voci[id]) return;
@@ -706,13 +700,11 @@
       if (b) { b.classList.add('is-ok'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('is-ok'); }, 1100); }
     }
     doc.addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) aggiungi(b.dataset.add, b); });
-    $$('input[name="modo"]').forEach(function (r) { r.addEventListener('change', function () { disegna(); }); });
     var sv = $('#svuota'); if (sv) sv.addEventListener('click', function () { stato = []; salva(); disegna(); avvisa('Biglietto svuotato'); });
     var cp = $('#copia');
     if (cp) cp.addEventListener('click', function () {
       if (!stato.length) { avvisa('Il biglietto è vuoto: tocca il più nel menu'); return; }
-      var txt = 'Ordine per Frank Pizza\n' + stato.map(function (r) { return r.q + ' × ' + D.voci[r.id][0] + (r.x && EX[r.x] ? ' (' + EX[r.x][1].toLowerCase() + ')' : ''); }).join('\n') +
-        '\n' + (modo() === 'consegna' ? 'Consegna a domicilio' : 'Ritiro in Via Borello 312') + '\nTotale indicativo: ' + euro(totale());
+      var txt = 'Ordine per Frank Pizza\n' + stato.map(function (r) { return r.q + ' × ' + D.voci[r.id][0] + (r.x && EX[r.x] ? ' (' + EX[r.x][1].toLowerCase() + ')' : ''); }).join('\n');
       var no = function () { avvisa('Copia non riuscita: tieni la lista a schermo mentre chiami'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () {
         avvisa('Lista copiata'); var tk = $('#tk'); tk.classList.add('is-staccato'); setTimeout(function () { tk.classList.remove('is-staccato'); }, 1500);
